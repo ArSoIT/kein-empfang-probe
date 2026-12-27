@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kein Empfang Probe</title>
+<meta name="claude:search" content="Spielbare 3D-Probe des Handyspiels Kein Empfang: Ein Technikmensch im Arztkittel läuft durch ein mittelalterliches Dorf, haut eine Vogelscheuche um, rollt ab und sieht sich Brunnen, Markt und Schmiede an. Steuerung mit zwei Daumen oder Tastatur.">
+<!-- Nichts geht nach außen: keine Gerätestatistik von Unity, keine fremden Server -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' blob: data:; img-src 'self' data: blob:; media-src blob: data:; worker-src blob:; form-action 'none'">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#3f5f8f;color:#fff6df;font:17px/1.5 system-ui,sans-serif;overscroll-behavior:none}
+#bild{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#laden{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:linear-gradient(#5f86bd,#d8c39a 62%,#6f9a35 62%)}
+#laden h1{margin:0;font-size:40px;line-height:1.05;color:#2a1a10}
+#laden p{margin:0;max-width:30ch;color:#2a1a10}
+#balken{width:min(260px,70vw);height:14px;border:3px solid #2a1a10;background:#fff6df}
+#balken i{display:block;height:100%;width:0;background:#c8431b}
+</style>
+</head>
+<body>
+<canvas id="bild" tabindex="-1"></canvas>
+<div id="laden"><h1>Kein Empfang</h1><p id="text">Probe wird geladen</p><div id="balken"><i id="stand"></i></div><p>Links laufen, rechts umsehen. Am Rechner: WASD, Leertaste, Umschalt.</p></div>
+<script>
+// Unity baut eine Wartefunktion ein (JSPI, nur für WebGPU), die bei jeder Berührung einen Fehler wirft. Ohne sie nimmt Unity seinen Weg für ältere Browser
+try { delete WebAssembly.promising; delete WebAssembly.Suspending; } catch {}
+</script>
+<script src="Build/web.loader.js"></script>
+<script>
+{
+  const el = i => document.getElementById(i), fehler = t => { el('laden').style.display = ''; el('balken').style.display = 'none'; el('text').textContent = t; };
+  const bild = el('bild'); bild.addEventListener('contextmenu', e => e.preventDefault());
+  if (typeof createUnityInstance !== 'function') fehler('Die Probe konnte nicht geladen werden. Bitte die Seite neu laden.');
+  else createUnityInstance(bild, {
+    dataUrl: 'Build/web.data.unityweb', frameworkUrl: 'Build/web.framework.js.unityweb', codeUrl: 'Build/web.wasm.unityweb',
+    streamingAssetsUrl: 'StreamingAssets', companyName: "DefaultCompany", productName: "Kein Empfang Probe", productVersion: "0.1.0",
+    devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2), matchWebGLToCanvasSize: true,
+    showBanner: (t, art) => { if (art === 'error') fehler(t); else console.warn(t); },
+  }, p => { el('stand').style.width = `${Math.round(p * 100)}%`; }).then(() => { el('laden').remove(); }).catch(e => fehler(`Die Probe startet hier nicht: ${e}`));
+}
+</script>
+</body>
+</html>
