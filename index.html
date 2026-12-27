@@ -30,7 +30,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3f5f8f;color:#fff6df;
 // Unity baut eine Wartefunktion ein (JSPI, nur für WebGPU), die bei jeder Berührung einen Fehler wirft. Ohne sie nimmt Unity seinen Weg für ältere Browser
 try { delete WebAssembly.promising; delete WebAssembly.Suspending; } catch {}
 </script>
-<script src="Build/web.loader.js?v=2612272036"></script>
+<script src="Build/web.loader.js?v=2612280000"></script>
 <script>
 {
   const el = i => document.getElementById(i), fehler = t => { el('laden').style.display = ''; el('balken').style.display = 'none'; el('text').textContent = t; };
@@ -41,11 +41,15 @@ try { delete WebAssembly.promising; delete WebAssembly.Suspending; } catch {}
   bild.addEventListener('webglcontextlost', () => { const en = document.documentElement.lang === 'en', t = document.createElement('div'), p = document.createElement('p'), k = document.createElement('button'); t.id = 'verloren'; p.textContent = en ? 'Your phone paused the graphics. Please reload. Your progress is saved.' : 'Dein Handy hat die Grafik angehalten. Bitte neu laden. Der letzte Speicherpunkt bleibt.'; k.textContent = en ? 'Reload' : 'Neu laden'; k.onclick = () => location.reload(); t.append(p, k); if (!el('verloren')) document.body.append(t); });
   if (typeof createUnityInstance !== 'function') fehler('Die Probe konnte nicht geladen werden. Bitte die Seite neu laden.');
   else createUnityInstance(bild, {
-    dataUrl: 'Build/web.data.unityweb?v=2612272036', frameworkUrl: 'Build/web.framework.js.unityweb?v=2612272036', codeUrl: 'Build/web.wasm.unityweb?v=2612272036',
+    dataUrl: 'Build/web.data.unityweb?v=2612280000', frameworkUrl: 'Build/web.framework.js.unityweb?v=2612280000', codeUrl: 'Build/web.wasm.unityweb?v=2612280000',
     streamingAssetsUrl: 'StreamingAssets', companyName: "DefaultCompany", productName: "Kein Empfang Probe", productVersion: "0.1.0",
     devicePixelRatio: Math.min(window.devicePixelRatio || 1, 3), matchWebGLToCanvasSize: true,
     showBanner: (t, art) => { if (art === 'error') fehler(t); else console.warn(t); },
-  }, p => { el('stand').style.width = `${Math.round(p * 100)}%`; }).then(u => { el('laden').remove(); document.addEventListener('visibilitychange', () => { if (document.hidden) u.SendMessage('Spiel', 'Weggegangen'); }); }).catch(e => fehler(`Die Probe startet hier nicht: ${e}`));
+  }, p => { el('stand').style.width = `${Math.round(p * 100)}%`; }).then(u => { el('laden').remove(); document.addEventListener('visibilitychange', () => { if (document.hidden) u.SendMessage('Spiel', 'Weggegangen'); });
+    // Zurück-Geste oder Zurück-Taste: Menü statt Spielende. Im Titelbild verlässt sie das Spiel wie gewohnt
+    let halt = false; window.keHalte = () => { if (!halt) try { history.pushState({ spiel: 1 }, ''); halt = true; } catch {} };
+    addEventListener('pointerup', window.keHalte); addEventListener('popstate', () => { halt = false; u.SendMessage('Spiel', 'Zurueck'); });
+  }).catch(e => fehler(`Die Probe startet hier nicht: ${e}`));
 }
 </script>
 </body>
